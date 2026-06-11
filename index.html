@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Biegemoment Rechner</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="workspace">
+        <aside class="panel controls-panel" aria-label="Eingabe">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Technische Mechanik</p>
+              <h1>Biegemoment Rechner</h1>
+            </div>
+            <button id="loadExampleBtn" class="icon-button" type="button" title="Beispiel laden" aria-label="Beispiel laden">
+              <span aria-hidden="true">&#8634;</span>
+            </button>
+          </div>
+
+          <div class="input-grid">
+            <label>
+              Traegerlaenge L [m]
+              <input id="beamLength" type="number" min="0.1" step="0.1" />
+            </label>
+            <label>
+              Berechnungsraster
+              <input id="sampleCount" type="number" min="80" max="1000" step="20" />
+            </label>
+            <label>
+              Auflagerung
+              <select id="supportMode">
+                <option value="simply">Zwei Auflager</option>
+                <option value="cantilever-left">Kragtraeger links fest</option>
+                <option value="cantilever-right">Kragtraeger rechts fest</option>
+              </select>
+            </label>
+            <label>
+              Querschnitt
+              <select id="sectionType">
+                <option value="rect">Rechteck</option>
+                <option value="circle">Vollkreis</option>
+                <option value="tube">Rohr</option>
+                <option value="ibeam">I-Profil</option>
+                <option value="tbeam">T-Traeger</option>
+                <option value="asym-ibeam">I-Profil asym.</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="supportInputs" class="support-box"></div>
+
+          <div class="section-box">
+            <div class="section-title">
+              <h2>Querschnitt [mm]</h2>
+            </div>
+            <div id="sectionInputs" class="compact-grid"></div>
+          </div>
+
+          <div class="table-wrap">
+            <div class="table-title">
+              <h2>Lasten</h2>
+              <div class="button-row">
+                <button id="addLoadBtn" type="button">+ Last</button>
+                <button id="removeLoadBtn" class="secondary" type="button">- Last</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Typ</th>
+                    <th>x [m]</th>
+                    <th>bis [m]</th>
+                    <th>Wert</th>
+                  </tr>
+                </thead>
+                <tbody id="loadTable"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <button id="calculateBtn" type="button">Berechnen</button>
+            <button id="resetBtn" type="button" class="secondary">Zuruecksetzen</button>
+          </div>
+        </aside>
+
+        <section class="panel output-panel" aria-label="Ausgabe">
+          <div class="panel-header compact">
+            <div>
+              <p class="eyebrow">Ergebnis</p>
+              <h2>Querkraft, Moment, Spannung</h2>
+            </div>
+            <button id="copyBtn" type="button" class="secondary">Kopieren</button>
+          </div>
+
+          <div class="result-grid">
+            <div>
+              <span>R_A [kN]</span>
+              <strong id="reactionA">-</strong>
+            </div>
+            <div>
+              <span>R_B [kN]</span>
+              <strong id="reactionB">-</strong>
+            </div>
+            <div>
+              <span>M_max [kNm]</span>
+              <strong id="maxMoment">-</strong>
+            </div>
+            <div>
+              <span>|V|max [kN]</span>
+              <strong id="maxShear">-</strong>
+            </div>
+            <div>
+              <span>|sigma|max [MPa]</span>
+              <strong id="maxStress">-</strong>
+            </div>
+            <div>
+              <span>I [mm4]</span>
+              <strong id="inertiaValue">-</strong>
+            </div>
+          </div>
+
+          <div class="status-wrap">
+            <p id="status" class="status" role="status" aria-live="polite"></p>
+          </div>
+
+          <div class="chart-wrap">
+            <h3>Visualisierung</h3>
+            <p class="table-info">Alle Verlaeufe verwenden denselben Laengenmassstab.</p>
+            <canvas id="diagramCanvas" class="diagram-canvas" width="1200" height="760" aria-label="Traeger, Querkraftverlauf, Biegemoment und Biegespannung"></canvas>
+          </div>
+
+          <div class="report-wrap">
+            <h3>Textausgabe</h3>
+            <pre id="reportOutput" class="report-output"></pre>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
