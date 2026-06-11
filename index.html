@@ -30,6 +30,10 @@
               <input id="sampleCount" type="number" min="80" max="1000" step="20" />
             </label>
             <label>
+              E-Modul [N/mm2]
+              <input id="elasticModulus" type="number" min="1" step="1000" />
+            </label>
+            <label>
               Auflagerung
               <select id="supportMode">
                 <option value="simply">Zwei Auflager</option>
@@ -93,7 +97,7 @@
           <div class="panel-header compact">
             <div>
               <p class="eyebrow">Ergebnis</p>
-              <h2>Querkraft, Moment, Spannung</h2>
+              <h2>Querkraft, Moment, Spannung, Durchbiegung</h2>
             </div>
             <button id="copyBtn" type="button" class="secondary">Kopieren</button>
           </div>
@@ -112,16 +116,28 @@
               <strong id="maxMoment">-</strong>
             </div>
             <div>
-              <span>|V|max [kN]</span>
+              <span>V bei max [kN]</span>
               <strong id="maxShear">-</strong>
             </div>
             <div>
-              <span>|sigma|max [MPa]</span>
+              <span>sigma_max [MPa]</span>
               <strong id="maxStress">-</strong>
             </div>
             <div>
               <span>I [mm4]</span>
               <strong id="inertiaValue">-</strong>
+            </div>
+            <div>
+              <span>w bei max [mm]</span>
+              <strong id="maxDeflection">-</strong>
+            </div>
+            <div>
+              <span>w Mitte [mm]</span>
+              <strong id="midDeflection">-</strong>
+            </div>
+            <div>
+              <span>w Last [mm]</span>
+              <strong id="loadDeflection">-</strong>
             </div>
           </div>
 
@@ -132,7 +148,7 @@
           <div class="chart-wrap">
             <h3>Visualisierung</h3>
             <p class="table-info">Alle Verlaeufe verwenden denselben Laengenmassstab.</p>
-            <canvas id="diagramCanvas" class="diagram-canvas" width="1200" height="760" aria-label="Traeger, Querkraftverlauf, Biegemoment und Biegespannung"></canvas>
+            <canvas id="diagramCanvas" class="diagram-canvas" width="1200" height="760" aria-label="Traeger, Querkraftverlauf, Biegemoment, Biegespannung und Durchbiegung"></canvas>
           </div>
 
           <div class="report-wrap">

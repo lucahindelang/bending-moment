@@ -9,7 +9,9 @@ Statische Web-App zur Berechnung und Visualisierung von Querkraft, Biegemoment u
 - Verschiebbare Auflagerpositionen beim Zwei-Auflager-Traeger
 - Punktlasten, Streckenlasten und Einzelmomente
 - Querschnitte: Rechteck, Vollkreis, Rohr, I-Profil, T-Traeger und asymmetrisches I-Profil
+- Einstellbarer E-Modul fuer die Durchbiegungsberechnung
 - Gemeinsame Laengenskala fuer Traeger, Querkraftverlauf, Momentenverlauf und Biegespannung
+- Ausgabe von maximaler Durchbiegung, Durchbiegung in Traegermitte und Durchbiegung an der Lastposition
 - Textausgabe zum Kopieren
 - Speicherung der Eingaben im Browser (localStorage)
 

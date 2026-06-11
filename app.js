@@ -1,5 +1,6 @@
 const beamLengthInput = document.querySelector("#beamLength");
 const sampleCountInput = document.querySelector("#sampleCount");
+const elasticModulusInput = document.querySelector("#elasticModulus");
 const supportModeSelect = document.querySelector("#supportMode");
 const sectionTypeSelect = document.querySelector("#sectionType");
 const supportInputs = document.querySelector("#supportInputs");
@@ -14,6 +15,9 @@ const maxMomentEl = document.querySelector("#maxMoment");
 const maxShearEl = document.querySelector("#maxShear");
 const maxStressEl = document.querySelector("#maxStress");
 const inertiaValueEl = document.querySelector("#inertiaValue");
+const maxDeflectionEl = document.querySelector("#maxDeflection");
+const midDeflectionEl = document.querySelector("#midDeflection");
+const loadDeflectionEl = document.querySelector("#loadDeflection");
 const statusEl = document.querySelector("#status");
 const reportOutput = document.querySelector("#reportOutput");
 
@@ -29,6 +33,7 @@ const storageKey = "biegemoment-state-v1";
 let state = {
   beamLength: 6,
   sampleCount: 320,
+  elasticModulus: 210000,
   supportMode: "simply",
   supports: {
     a: 0.8,
@@ -118,6 +123,7 @@ function exampleState() {
 function readGlobalInputs() {
   state.beamLength = Number(beamLengthInput.value);
   state.sampleCount = Math.round(Number(sampleCountInput.value));
+  state.elasticModulus = Number(elasticModulusInput.value);
   state.supportMode = supportModeSelect.value;
   state.sectionType = sectionTypeSelect.value;
 }
@@ -267,6 +273,7 @@ function renderLoadTable() {
 function renderAll() {
   beamLengthInput.value = formatNumber(state.beamLength, 6);
   sampleCountInput.value = state.sampleCount;
+  elasticModulusInput.value = formatNumber(state.elasticModulus, 6);
   supportModeSelect.value = state.supportMode;
   sectionTypeSelect.value = state.sectionType;
   renderSupportInputs();
@@ -367,6 +374,7 @@ function validateInput(section) {
   const positive = (values) => values.every((value) => Number.isFinite(value) && value > 0);
   if (!Number.isFinite(l) || l <= 0) return "Die Traegerlaenge muss groesser als 0 sein.";
   if (!Number.isFinite(state.sampleCount) || state.sampleCount < 80) return "Das Berechnungsraster muss mindestens 80 Punkte haben.";
+  if (!Number.isFinite(state.elasticModulus) || state.elasticModulus <= 0) return "Der E-Modul muss groesser als 0 sein.";
   if (!Number.isFinite(section.i) || section.i <= 0 || !Number.isFinite(section.c) || section.c <= 0) return "Der Querschnitt muss positive Abmessungen haben.";
   if (state.sectionType === "rect" && !positive([state.section.width, state.section.height])) return "Beim Rechteck muessen b und h groesser als 0 sein.";
   if (state.sectionType === "circle" && !positive([state.section.diameter])) return "Beim Vollkreis muss d groesser als 0 sein.";
@@ -397,6 +405,77 @@ function validateInput(section) {
     }
   }
   return "";
+}
+
+function valueAt(points, x, key) {
+  if (x <= points[0].x) return points[0][key];
+  if (x >= points[points.length - 1].x) return points[points.length - 1][key];
+
+  for (let i = 1; i < points.length; i += 1) {
+    const prev = points[i - 1];
+    const next = points[i];
+    if (next.x >= x) {
+      const t = (x - prev.x) / (next.x - prev.x);
+      return prev[key] + (next[key] - prev[key]) * t;
+    }
+  }
+
+  return points[points.length - 1][key];
+}
+
+function loadDeflectionPositions() {
+  const positions = [];
+  state.loads.forEach((load) => {
+    if (load.type === "point") {
+      positions.push(load.x);
+    } else if (load.type === "udl") {
+      positions.push((load.x + load.x2) / 2);
+    }
+  });
+  return positions;
+}
+
+function addDeflection(points, section, reaction) {
+  const ei = state.elasticModulus * section.i;
+  const integrated = [];
+  points.forEach((point, index) => {
+    if (index === 0) {
+      integrated.push({ ...point, slopeBase: 0, deflectionBase: 0 });
+      return;
+    }
+
+    const prev = points[index - 1];
+    const current = point;
+    const dx = (current.x - prev.x) * 1000;
+    const prevKappa = (prev.moment * 1000000) / ei;
+    const currentKappa = (current.moment * 1000000) / ei;
+    const slopeBase = integrated[index - 1].slopeBase + ((prevKappa + currentKappa) / 2) * dx;
+    const deflectionBase = integrated[index - 1].deflectionBase + ((integrated[index - 1].slopeBase + slopeBase) / 2) * dx;
+    integrated.push({ ...point, slopeBase, deflectionBase });
+  });
+
+  const lengthMm = state.beamLength * 1000;
+  let c1 = 0;
+  let c2 = 0;
+
+  if (state.supportMode === "simply") {
+    const xa = reaction.a * 1000;
+    const xb = reaction.b * 1000;
+    const wa = valueAt(integrated, reaction.a, "deflectionBase");
+    const wb = valueAt(integrated, reaction.b, "deflectionBase");
+    c1 = -(wb - wa) / (xb - xa);
+    c2 = -wa - c1 * xa;
+  } else if (state.supportMode === "cantilever-right") {
+    const slopeL = integrated[integrated.length - 1].slopeBase;
+    const deflectionL = integrated[integrated.length - 1].deflectionBase;
+    c1 = -slopeL;
+    c2 = -deflectionL - c1 * lengthMm;
+  }
+
+  return integrated.map((point) => ({
+    ...point,
+    deflection: point.deflectionBase + c1 * point.x * 1000 + c2
+  }));
 }
 
 function reactions() {
@@ -480,19 +559,28 @@ function solve() {
   }
 
   const stressFactor = (section.c / section.i) * 1000000;
-  const enriched = points.map((point) => ({ ...point, stress: point.moment * stressFactor }));
-  const maxMoment = enriched.reduce((best, p) => (Math.abs(p.moment) > Math.abs(best.moment) ? p : best), enriched[0]);
+  const withDeflection = addDeflection(points, section, reaction);
+  const enriched = withDeflection.map((point) => {
+    const stress = point.moment * stressFactor;
+    return { ...point, momentAbs: Math.abs(point.moment), stress, stressAbs: Math.abs(stress) };
+  });
+  const maxMoment = enriched.reduce((best, p) => (p.momentAbs > best.momentAbs ? p : best), enriched[0]);
   const maxShear = enriched.reduce((best, p) => (Math.abs(p.shear) > Math.abs(best.shear) ? p : best), enriched[0]);
-  const maxStress = enriched.reduce((best, p) => (Math.abs(p.stress) > Math.abs(best.stress) ? p : best), enriched[0]);
+  const maxStress = enriched.reduce((best, p) => (p.stressAbs > best.stressAbs ? p : best), enriched[0]);
+  const maxDeflection = enriched.reduce((best, p) => (Math.abs(p.deflection) > Math.abs(best.deflection) ? p : best), enriched[0]);
+  const midDeflection = valueAt(enriched, state.beamLength / 2, "deflection");
+  const loadPositions = loadDeflectionPositions();
+  const loadDeflections = loadPositions.map((x) => ({ x, deflection: valueAt(enriched, x, "deflection") }));
+  const loadDeflection = loadDeflections.reduce((best, entry) => (Math.abs(entry.deflection) > Math.abs(best.deflection) ? entry : best), { x: NaN, deflection: NaN });
 
-  return { section, reaction, points: enriched, maxMoment, maxShear, maxStress };
+  return { section, reaction, points: enriched, maxMoment, maxShear, maxStress, maxDeflection, midDeflection, loadDeflection };
 }
 
 function resizeCanvas() {
   const rect = diagramCanvas.getBoundingClientRect();
   if (rect.width <= 0) return;
   const dpr = window.devicePixelRatio || 1;
-  const displayHeight = Math.max(460, rect.width * 0.54);
+  const displayHeight = Math.max(520, rect.width * 0.6);
   diagramCanvas.style.height = `${displayHeight}px`;
   const width = Math.floor(rect.width * dpr);
   const height = Math.floor(displayHeight * dpr);
@@ -509,12 +597,13 @@ function drawDiagram(result) {
   const padL = Math.max(92, width * 0.095);
   const padR = Math.max(52, width * 0.055);
   const plotW = width - padL - padR;
-  const rowH = (height - 80) / 4;
+  const rowH = (height - 80) / 5;
   const rows = [
     { label: "Traeger", top: 28, max: 1 },
     { label: "V [kN]", top: 28 + rowH, max: Math.max(...result.points.map((p) => Math.abs(p.shear)), 1) },
-    { label: "M [kNm]", top: 28 + rowH * 2, max: Math.max(...result.points.map((p) => Math.abs(p.moment)), 1) },
-    { label: "sigma [MPa]", top: 28 + rowH * 3, max: Math.max(...result.points.map((p) => Math.abs(p.stress)), 1) }
+    { label: "M [kNm]", top: 28 + rowH * 2, max: Math.max(...result.points.map((p) => p.momentAbs), 1) },
+    { label: "sigma [MPa]", top: 28 + rowH * 3, max: Math.max(...result.points.map((p) => p.stressAbs), 1) },
+    { label: "w [mm]", top: 28 + rowH * 4, max: Math.max(...result.points.map((p) => Math.abs(p.deflection)), 1) }
   ];
   const xPx = (x) => padL + (x / state.beamLength) * plotW;
 
@@ -539,9 +628,10 @@ function drawDiagram(result) {
   });
 
   drawBeamRow(rows[0], xPx, result);
-  drawCurve(rows[1], xPx, result.points, "shear", "#0f8a4a");
-  drawCurve(rows[2], xPx, result.points, "moment", "#c12872");
-  drawCurve(rows[3], xPx, result.points, "stress", "#1d5fb8");
+  drawCurve(rows[1], xPx, result.points, "shear", "#0f8a4a", result.maxShear, "kN");
+  drawCurve(rows[2], xPx, result.points, "momentAbs", "#c12872", result.maxMoment, "kNm");
+  drawCurve(rows[3], xPx, result.points, "stressAbs", "#1d5fb8", result.maxStress, "MPa");
+  drawCurve(rows[4], xPx, result.points, "deflection", "#7b3fb2", result.maxDeflection, "mm");
 
   ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
   ctx.textAlign = "center";
@@ -570,6 +660,13 @@ function drawBeamRow(row, xPx, result) {
   const supportY = y + 30;
   drawSupport(xPx(result.reaction.a), supportY, state.supportMode === "simply" ? "A" : "F");
   if (state.supportMode === "simply") drawSupport(xPx(result.reaction.b), supportY, "B");
+  if (state.supportMode === "simply") {
+    drawValueTag(xPx(result.reaction.a), supportY + 52, `R_A = ${formatNumber(result.reaction.reactionA, 2)} kN`, "#0f8a4a");
+    drawValueTag(xPx(result.reaction.b), supportY + 52, `R_B = ${formatNumber(result.reaction.reactionB, 2)} kN`, "#0f8a4a");
+  } else {
+    drawValueTag(xPx(result.reaction.a), supportY + 52, `R = ${formatNumber(result.reaction.reactionA, 2)} kN`, "#0f8a4a");
+    drawValueTag(xPx(result.reaction.a), supportY + 72, `M_E = ${formatNumber(result.reaction.fixedMoment, 2)} kNm`, "#1d5fb8");
+  }
 
   state.loads.forEach((load) => {
     if (load.type === "point") {
@@ -604,7 +701,7 @@ function drawBeamRow(row, xPx, result) {
 }
 
 function rowHGlobal(row) {
-  return (diagramCanvas.height - 80) / 4;
+  return (diagramCanvas.height - 80) / 5;
 }
 
 function drawSupport(x, y, label) {
@@ -641,7 +738,23 @@ function drawArrow(x1, y1, x2, y2, label) {
   }
 }
 
-function drawCurve(row, xPx, points, key, color) {
+function drawValueTag(x, y, label, color) {
+  ctx.font = `${Math.max(12, diagramCanvas.width * 0.011)}px Consolas, monospace`;
+  const padding = 5;
+  const textWidth = ctx.measureText(label).width;
+  const boxX = Math.min(Math.max(x - textWidth / 2 - padding, 8), diagramCanvas.width - textWidth - padding * 2 - 8);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+  ctx.fillRect(boxX, y - 14, textWidth + padding * 2, 20);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(boxX, y - 14, textWidth + padding * 2, 20);
+  ctx.fillStyle = "#000000";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, boxX + padding, y - 4);
+}
+
+function drawCurve(row, xPx, points, key, color, maxPoint, unit) {
   const mid = row.top + rowHGlobal(row) * 0.5;
   const amp = rowHGlobal(row) * 0.3;
   const yPx = (value) => mid - (value / row.max) * amp;
@@ -665,9 +778,13 @@ function drawCurve(row, xPx, points, key, color) {
   });
   ctx.stroke();
 
-  ctx.fillStyle = "rgba(0, 0, 0, 0.62)";
-  ctx.textAlign = "left";
-  ctx.fillText(`+/- ${formatNumber(row.max, 2)}`, xPx(0) + 8, row.top + 14);
+  const markX = xPx(maxPoint.x);
+  const markY = yPx(maxPoint[key]);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(markX, markY, 5.5, 0, Math.PI * 2);
+  ctx.fill();
+  drawValueTag(markX, markY - 12, `${formatNumber(maxPoint[key], 2)} ${unit}`, color);
 }
 
 function renderReport(result) {
@@ -686,9 +803,12 @@ function renderReport(result) {
     r.b === null ? `Einspannmoment = ${formatNumber(r.fixedMoment, 4)} kNm` : `R_B = ${formatNumber(r.reactionB, 4)} kN bei x = ${formatNumber(r.b, 4)} m`,
     "",
     "Maximalwerte:",
-    `|V|max = ${formatNumber(Math.abs(result.maxShear.shear), 4)} kN bei x = ${formatNumber(result.maxShear.x, 4)} m`,
-    `|M|max = ${formatNumber(Math.abs(result.maxMoment.moment), 4)} kNm bei x = ${formatNumber(result.maxMoment.x, 4)} m`,
-    `|sigma|max = ${formatNumber(Math.abs(result.maxStress.stress), 4)} MPa bei x = ${formatNumber(result.maxStress.x, 4)} m`,
+    `V bei |V|max = ${formatNumber(result.maxShear.shear, 4)} kN bei x = ${formatNumber(result.maxShear.x, 4)} m`,
+    `M_max = ${formatNumber(result.maxMoment.momentAbs, 4)} kNm bei x = ${formatNumber(result.maxMoment.x, 4)} m`,
+    `sigma_max = ${formatNumber(result.maxStress.stressAbs, 4)} MPa bei x = ${formatNumber(result.maxStress.x, 4)} m`,
+    `w bei |w|max = ${formatNumber(result.maxDeflection.deflection, 4)} mm bei x = ${formatNumber(result.maxDeflection.x, 4)} m`,
+    `w(L/2) = ${formatNumber(result.midDeflection, 4)} mm`,
+    Number.isFinite(result.loadDeflection.x) ? `w(Last) = ${formatNumber(result.loadDeflection.deflection, 4)} mm bei x = ${formatNumber(result.loadDeflection.x, 4)} m` : "w(Last) = -",
     "",
     "Vorzeichen:",
     "Punkt- und Streckenlasten positiv nach unten eingeben.",
@@ -700,10 +820,13 @@ function updateOutputs(result) {
   const r = result.reaction;
   reactionAEl.textContent = formatNumber(r.reactionA, 4);
   reactionBEl.textContent = r.b === null ? `M=${formatNumber(r.fixedMoment, 4)}` : formatNumber(r.reactionB, 4);
-  maxMomentEl.textContent = formatNumber(Math.abs(result.maxMoment.moment), 4);
-  maxShearEl.textContent = formatNumber(Math.abs(result.maxShear.shear), 4);
-  maxStressEl.textContent = formatNumber(Math.abs(result.maxStress.stress), 4);
+  maxMomentEl.textContent = formatNumber(result.maxMoment.momentAbs, 4);
+  maxShearEl.textContent = formatNumber(result.maxShear.shear, 4);
+  maxStressEl.textContent = formatNumber(result.maxStress.stressAbs, 4);
   inertiaValueEl.textContent = formatNumber(result.section.i, 2);
+  maxDeflectionEl.textContent = formatNumber(result.maxDeflection.deflection, 4);
+  midDeflectionEl.textContent = formatNumber(result.midDeflection, 4);
+  loadDeflectionEl.textContent = Number.isFinite(result.loadDeflection.deflection) ? formatNumber(result.loadDeflection.deflection, 4) : "-";
 }
 
 function calculate() {
