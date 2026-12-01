@@ -515,3 +515,48 @@ pre, .report-output, .matrix-output, .formula-box pre, .process-info {
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .header-actions { display: flex; align-items: center; gap: 8px; }
+
+/* ==========================================================================
+   Mobil-Optimierung – nichts darf breiter als der Bildschirm werden,
+   kein Auto-Zoom beim Tippen (iOS), größere Touch-Flächen.
+   ========================================================================== */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* Grid-Spalten dürfen schrumpfen (sonst drücken lange Inhalte das Layout auf) */
+.workspace > *, .result-column > *, .panel, .controls-panel, .output-panel,
+.output-grid > div, .section-box, .table-wrap, .chart-wrap, .report-wrap { min-width: 0; }
+.input-grid, .compact-grid, .support-box { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+select, input, button { min-width: 0; max-width: 100%; }
+canvas { max-width: 100%; }
+
+@media (max-width: 900px) {
+  .workspace { grid-template-columns: minmax(0, 1fr) !important; }
+  .output-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .result-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .table-wrap, .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+
+@media (max-width: 600px) {
+  .app-shell { padding: 6px; }
+  .workspace { gap: 8px; }
+  .panel-header { flex-wrap: wrap; padding: 12px; }
+  .panel-header .eyebrow { font-size: 10.5px; }
+  h1 { font-size: 19px; }
+
+  /* 16 px verhindert den automatischen Zoom von iOS beim Antippen */
+  input[type="number"], input[type="text"], select, textarea { font-size: 16px !important; min-height: 42px; }
+  td input, td select { min-height: 38px; }
+
+  button, .icon-button, a.icon-button { min-height: 42px; }
+  .icon-button, a.icon-button { width: 42px; min-width: 42px; }
+  .toolbar button, .button-row button { flex: 1 1 auto; }
+
+  .compact-grid, .support-box { grid-template-columns: minmax(0, 1fr); }
+  .result-grid strong, .pose-grid strong { font-size: 15px; }
+
+  /* breite Tabellen behalten ihre Lesbarkeit und scrollen seitlich in sich */
+  .table-wrap table, .table-scroll table { min-width: 460px; }
+  .state-table, .process-table { min-width: 560px; }
+
+  pre, .report-output, .matrix-output { font-size: 11.5px !important; }
+}
