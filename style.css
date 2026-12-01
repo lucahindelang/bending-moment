@@ -362,3 +362,156 @@ td select {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   Design-Update 2026 – einheitlicher Look wie www.lucahindelang.com
+   Nur Optik: Layout, Raster und alle Funktionen oben bleiben unverändert.
+   ========================================================================== */
+:root {
+  --ink: #0a0a0a;
+  --muted: rgba(10, 10, 10, 0.56);
+  --line: rgba(10, 10, 10, 0.1);
+  --accent: #c12872;
+  --accent-dark: #a91f63;
+  --accent-soft: rgba(193, 40, 114, 0.09);
+  --surface-dark: #0a0a0a;
+  --surface-soft: #fafafa;
+  --radius: 14px;
+  --radius-sm: 9px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px -20px rgba(0, 0, 0, 0.35);
+  --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+body {
+  background-color: #f3f3f4;
+  background-image:
+    linear-gradient(rgba(10, 10, 10, .035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(10, 10, 10, .035) 1px, transparent 1px);
+  background-size: 40px 40px;
+  color: var(--ink);
+  font-family: var(--mono);
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--accent); color: #fff; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Panels */
+.panel, .viewer-zone {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.panel { background: #fff; }
+
+/* Kopfbereich mit Logo */
+.panel-header { gap: 12px; padding: 14px 16px; }
+.home-link {
+  display: inline-flex; flex: none; align-items: center; justify-content: center; white-space: nowrap;
+  width: 40px; height: 40px; border-radius: 10px;
+  background: var(--ink); color: #fff; text-decoration: none;
+  font-size: 13px; font-weight: 800; letter-spacing: -.04em;
+  transition: background .25s, transform .25s var(--ease);
+}
+.home-link span { color: var(--accent); transition: color .25s; }
+.home-link:hover { background: var(--accent); transform: rotate(-6deg); }
+.home-link:hover span { color: #fff; }
+.home-link + div { margin-right: auto; }
+.eyebrow { color: var(--accent); letter-spacing: .08em; font-size: 11px; }
+.eyebrow::before { content: "// "; opacity: .7; }
+h1 { font-size: 22px; letter-spacing: -.02em; }
+h2 { letter-spacing: -.01em; }
+
+/* Buttons */
+button, .icon-button {
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+  transition: background .2s, color .2s, border-color .2s, transform .15s var(--ease), box-shadow .2s;
+}
+button:hover { box-shadow: 0 8px 18px -10px rgba(193, 40, 114, .8); }
+button:active { transform: translateY(1px); }
+button.secondary {
+  background: #fff; color: var(--ink); border: 1px solid var(--line);
+}
+button.secondary:hover { background: #fff; border-color: var(--accent); color: var(--accent); box-shadow: none; }
+a.icon-button {
+  display: inline-grid; place-items: center; height: 36px; text-decoration: none;
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  color: var(--ink); font-size: 12px; font-weight: 700;
+  transition: border-color .2s, color .2s;
+}
+a.icon-button:hover { border-color: var(--accent); color: var(--accent); }
+.icon-button { font-size: 19px; }
+
+/* Eingaben */
+input[type="number"], select {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  transition: border-color .2s, box-shadow .2s;
+}
+input[type="number"]:hover, select:hover { border-color: rgba(10, 10, 10, .25); }
+input[type="number"]:focus, select:focus {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
+}
+input[type="range"] { accent-color: var(--accent); }
+
+/* Bereiche & Trenner */
+.toolbar, .input-grid, .support-box, .section-box, .table-wrap, .panel-header { border-color: var(--line); }
+
+/* Tabellen */
+.table-wrap table, table { border-collapse: separate; border-spacing: 0; }
+th { background: var(--surface-dark); font-weight: 700; letter-spacing: .02em; }
+th:first-child { border-top-left-radius: 8px; }
+th:last-child { border-top-right-radius: 8px; }
+td { border-color: var(--line); }
+tbody tr { transition: background .15s; }
+tbody tr:hover td { background: var(--accent-soft); }
+.table-scroll { border-radius: 10px; border-color: var(--line); }
+.table-scroll th:first-child, .table-scroll th:last-child { border-radius: 0; }
+
+/* Ergebnis-Kacheln */
+.result-grid div, .pose-grid div {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-soft);
+  position: relative; overflow: hidden;
+  transition: border-color .2s, transform .2s var(--ease);
+}
+.result-grid div::before, .pose-grid div::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); opacity: .85;
+}
+.result-grid div:hover, .pose-grid div:hover { border-color: rgba(193, 40, 114, .45); }
+.result-grid span, .pose-grid span { text-transform: none; letter-spacing: .01em; }
+.result-grid strong, .pose-grid strong { font-family: var(--mono); letter-spacing: -.01em; }
+
+/* Code- / Textausgaben */
+pre, .report-output, .matrix-output, .formula-box pre, .process-info {
+  border: 1px solid #1f1f1f !important;
+  border-radius: 10px !important;
+  background: var(--surface-dark) !important;
+  color: #ececec !important;
+  font-family: var(--mono) !important;
+}
+.formula-title { color: var(--accent); letter-spacing: .08em; }
+
+/* Diagramme */
+.chart-canvas, .diagram-canvas { border-radius: 12px; border-color: var(--line); }
+.viewer-zone { background: var(--surface-dark); }
+.axis-legend { border-radius: 999px; padding: 7px 12px; backdrop-filter: blur(6px); }
+.view-controls button {
+  border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); border: 0;
+}
+.view-controls button:hover { background: var(--accent); color: #fff; }
+
+/* Statusmeldungen */
+.status { font-weight: 600; }
+
+/* Schmale Scrollbars */
+* { scrollbar-width: thin; scrollbar-color: rgba(10, 10, 10, .25) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: rgba(10, 10, 10, .22); border-radius: 999px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.header-actions { display: flex; align-items: center; gap: 8px; }

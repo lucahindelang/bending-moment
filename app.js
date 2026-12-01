@@ -106,6 +106,7 @@ function exampleState() {
   state = {
     beamLength: 6,
     sampleCount: 320,
+    elasticModulus: 210000,
     supportMode: "simply",
     supports: { a: 0.8, b: 5.5 },
     sectionType: "rect",

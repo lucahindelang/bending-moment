@@ -3,17 +3,20 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Biegemoment Rechner</title>
+    <title>Biegemoment-Rechner · luca.hindelang</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="https://www.lucahindelang.com/assets/img/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0a0a0a" />
   </head>
   <body>
     <main class="app-shell">
       <section class="workspace">
         <aside class="panel controls-panel" aria-label="Eingabe">
           <div class="panel-header">
+            <a class="home-link" href="https://www.lucahindelang.com/" title="Zu lucahindelang.com" aria-label="Zu lucahindelang.com">l<span>.</span>h<span>.</span></a>
             <div>
               <p class="eyebrow">Technische Mechanik</p>
-              <h1>Biegemoment Rechner</h1>
+              <h1>Biegemoment-Rechner</h1>
             </div>
             <button id="loadExampleBtn" class="icon-button" type="button" title="Beispiel laden" aria-label="Beispiel laden">
               <span aria-hidden="true">&#8634;</span>
@@ -22,7 +25,7 @@
 
           <div class="input-grid">
             <label>
-              Traegerlaenge L [m]
+              Trägerlänge L [m]
               <input id="beamLength" type="number" min="0.1" step="0.1" />
             </label>
             <label>
@@ -30,15 +33,15 @@
               <input id="sampleCount" type="number" min="80" max="1000" step="20" />
             </label>
             <label>
-              E-Modul [N/mm2]
+              E-Modul [N/mm²]
               <input id="elasticModulus" type="number" min="1" step="1000" />
             </label>
             <label>
               Auflagerung
               <select id="supportMode">
                 <option value="simply">Zwei Auflager</option>
-                <option value="cantilever-left">Kragtraeger links fest</option>
-                <option value="cantilever-right">Kragtraeger rechts fest</option>
+                <option value="cantilever-left">Kragträger links fest</option>
+                <option value="cantilever-right">Kragträger rechts fest</option>
               </select>
             </label>
             <label>
@@ -48,7 +51,7 @@
                 <option value="circle">Vollkreis</option>
                 <option value="tube">Rohr</option>
                 <option value="ibeam">I-Profil</option>
-                <option value="tbeam">T-Traeger</option>
+                <option value="tbeam">T-Träger</option>
                 <option value="asym-ibeam">I-Profil asym.</option>
               </select>
             </label>
@@ -89,7 +92,7 @@
 
           <div class="toolbar">
             <button id="calculateBtn" type="button">Berechnen</button>
-            <button id="resetBtn" type="button" class="secondary">Zuruecksetzen</button>
+            <button id="resetBtn" type="button" class="secondary">Zurücksetzen</button>
           </div>
         </aside>
 
@@ -120,11 +123,11 @@
               <strong id="maxShear">-</strong>
             </div>
             <div>
-              <span>sigma_max [MPa]</span>
+              <span>σ_max [MPa]</span>
               <strong id="maxStress">-</strong>
             </div>
             <div>
-              <span>I [mm4]</span>
+              <span>I [mm⁴]</span>
               <strong id="inertiaValue">-</strong>
             </div>
             <div>
@@ -147,8 +150,8 @@
 
           <div class="chart-wrap">
             <h3>Visualisierung</h3>
-            <p class="table-info">Alle Verlaeufe verwenden denselben Laengenmassstab.</p>
-            <canvas id="diagramCanvas" class="diagram-canvas" width="1200" height="760" aria-label="Traeger, Querkraftverlauf, Biegemoment, Biegespannung und Durchbiegung"></canvas>
+            <p class="table-info">Alle Verläufe verwenden denselben Längenmaßstab.</p>
+            <canvas id="diagramCanvas" class="diagram-canvas" width="1200" height="760" aria-label="Träger, Querkraftverlauf, Biegemoment, Biegespannung und Durchbiegung"></canvas>
           </div>
 
           <div class="report-wrap">
