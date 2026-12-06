@@ -610,31 +610,31 @@ function drawDiagram(result) {
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, width, height);
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = "#0a0a0a";
   ctx.fillRect(0, 0, width, height);
-  ctx.font = `${Math.max(13, width * 0.012)}px Consolas, monospace`;
+  ctx.font = `${Math.max(13, width * 0.012)}px ui-monospace, Consolas, monospace`;
   ctx.lineWidth = Math.max(1, width / 900);
 
   rows.forEach((row) => {
     const mid = row.top + rowH * 0.5;
-    ctx.strokeStyle = "rgba(0, 0, 0, 0.14)";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
     ctx.beginPath();
     ctx.moveTo(padL, mid);
     ctx.lineTo(width - padR, mid);
     ctx.stroke();
-    ctx.fillStyle = "#000000";
+    ctx.fillStyle = "#ffffff";
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
     ctx.fillText(row.label, padL - 12, mid);
   });
 
   drawBeamRow(rows[0], xPx, result);
-  drawCurve(rows[1], xPx, result.points, "shear", "#0f8a4a", result.maxShear, "kN");
+  drawCurve(rows[1], xPx, result.points, "shear", "#7fd48f", result.maxShear, "kN");
   drawCurve(rows[2], xPx, result.points, "momentAbs", "#c12872", result.maxMoment, "kNm");
-  drawCurve(rows[3], xPx, result.points, "stressAbs", "#1d5fb8", result.maxStress, "MPa");
-  drawCurve(rows[4], xPx, result.points, "deflection", "#7b3fb2", result.maxDeflection, "mm");
+  drawCurve(rows[3], xPx, result.points, "stressAbs", "#6fb3ff", result.maxStress, "MPa");
+  drawCurve(rows[4], xPx, result.points, "deflection", "#b48cff", result.maxDeflection, "mm");
 
-  ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+  ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
   for (let i = 0; i <= 6; i += 1) {
@@ -643,7 +643,7 @@ function drawDiagram(result) {
     ctx.beginPath();
     ctx.moveTo(px, height - 34);
     ctx.lineTo(px, height - 24);
-    ctx.strokeStyle = "#000000";
+    ctx.strokeStyle = "#ffffff";
     ctx.stroke();
     ctx.fillText(`${formatNumber(x, 2)} m`, px, height - 20);
   }
@@ -651,7 +651,7 @@ function drawDiagram(result) {
 
 function drawBeamRow(row, xPx, result) {
   const y = row.top + rowHGlobal(row) * 0.5;
-  ctx.strokeStyle = "#000000";
+  ctx.strokeStyle = "#ffffff";
   ctx.lineWidth = 4;
   ctx.beginPath();
   ctx.moveTo(xPx(0), y);
@@ -662,11 +662,11 @@ function drawBeamRow(row, xPx, result) {
   drawSupport(xPx(result.reaction.a), supportY, state.supportMode === "simply" ? "A" : "F");
   if (state.supportMode === "simply") drawSupport(xPx(result.reaction.b), supportY, "B");
   if (state.supportMode === "simply") {
-    drawValueTag(xPx(result.reaction.a), supportY + 52, `R_A = ${formatNumber(result.reaction.reactionA, 2)} kN`, "#0f8a4a");
-    drawValueTag(xPx(result.reaction.b), supportY + 52, `R_B = ${formatNumber(result.reaction.reactionB, 2)} kN`, "#0f8a4a");
+    drawValueTag(xPx(result.reaction.a), supportY + 52, `R_A = ${formatNumber(result.reaction.reactionA, 2)} kN`, "#7fd48f");
+    drawValueTag(xPx(result.reaction.b), supportY + 52, `R_B = ${formatNumber(result.reaction.reactionB, 2)} kN`, "#7fd48f");
   } else {
-    drawValueTag(xPx(result.reaction.a), supportY + 52, `R = ${formatNumber(result.reaction.reactionA, 2)} kN`, "#0f8a4a");
-    drawValueTag(xPx(result.reaction.a), supportY + 72, `M_E = ${formatNumber(result.reaction.fixedMoment, 2)} kNm`, "#1d5fb8");
+    drawValueTag(xPx(result.reaction.a), supportY + 52, `R = ${formatNumber(result.reaction.reactionA, 2)} kN`, "#7fd48f");
+    drawValueTag(xPx(result.reaction.a), supportY + 72, `M_E = ${formatNumber(result.reaction.fixedMoment, 2)} kNm`, "#6fb3ff");
   }
 
   state.loads.forEach((load) => {
@@ -675,7 +675,7 @@ function drawBeamRow(row, xPx, result) {
     } else if (load.type === "udl") {
       const x1 = Math.min(load.x, load.x2);
       const x2 = Math.max(load.x, load.x2);
-      ctx.strokeStyle = "#a91f63";
+      ctx.strokeStyle = "#e0559a";
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(xPx(x1), y - 54);
@@ -685,16 +685,16 @@ function drawBeamRow(row, xPx, result) {
         const px = xPx(x1 + ((x2 - x1) * i) / 6);
         drawArrow(px, y - 54, px, y - 12, "");
       }
-      ctx.fillStyle = "#000000";
+      ctx.fillStyle = "#ffffff";
       ctx.textAlign = "center";
       ctx.fillText(`${formatNumber(load.value, 2)} kN/m`, (xPx(x1) + xPx(x2)) / 2, y - 66);
     } else {
-      ctx.strokeStyle = "#1d5fb8";
+      ctx.strokeStyle = "#6fb3ff";
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.arc(xPx(load.x), y - 18, 18, 0.25 * Math.PI, 1.65 * Math.PI, load.value < 0);
       ctx.stroke();
-      ctx.fillStyle = "#000000";
+      ctx.fillStyle = "#ffffff";
       ctx.textAlign = "center";
       ctx.fillText(`${formatNumber(load.value, 2)} kNm`, xPx(load.x), y - 48);
     }
@@ -706,21 +706,21 @@ function rowHGlobal(row) {
 }
 
 function drawSupport(x, y, label) {
-  ctx.fillStyle = "#000000";
+  ctx.fillStyle = "#ffffff";
   ctx.beginPath();
   ctx.moveTo(x, y - 22);
   ctx.lineTo(x - 18, y + 12);
   ctx.lineTo(x + 18, y + 12);
   ctx.closePath();
-  ctx.strokeStyle = "#000000";
+  ctx.strokeStyle = "#ffffff";
   ctx.lineWidth = 2;
   ctx.stroke();
   ctx.fillText(label, x, y + 22);
 }
 
 function drawArrow(x1, y1, x2, y2, label) {
-  ctx.strokeStyle = "#a91f63";
-  ctx.fillStyle = "#a91f63";
+  ctx.strokeStyle = "#e0559a";
+  ctx.fillStyle = "#e0559a";
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(x1, y1);
@@ -733,23 +733,23 @@ function drawArrow(x1, y1, x2, y2, label) {
   ctx.closePath();
   ctx.fill();
   if (label) {
-    ctx.fillStyle = "#000000";
+    ctx.fillStyle = "#ffffff";
     ctx.textAlign = "center";
     ctx.fillText(label, x1, y1 - 12);
   }
 }
 
 function drawValueTag(x, y, label, color) {
-  ctx.font = `${Math.max(12, diagramCanvas.width * 0.011)}px Consolas, monospace`;
+  ctx.font = `${Math.max(12, diagramCanvas.width * 0.011)}px ui-monospace, Consolas, monospace`;
   const padding = 5;
   const textWidth = ctx.measureText(label).width;
   const boxX = Math.min(Math.max(x - textWidth / 2 - padding, 8), diagramCanvas.width - textWidth - padding * 2 - 8);
-  ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+  ctx.fillStyle = "rgba(20, 20, 20, 0.94)";
   ctx.fillRect(boxX, y - 14, textWidth + padding * 2, 20);
   ctx.strokeStyle = color;
   ctx.lineWidth = 1.5;
   ctx.strokeRect(boxX, y - 14, textWidth + padding * 2, 20);
-  ctx.fillStyle = "#000000";
+  ctx.fillStyle = "#ffffff";
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
   ctx.fillText(label, boxX + padding, y - 4);
@@ -760,7 +760,7 @@ function drawCurve(row, xPx, points, key, color, maxPoint, unit) {
   const amp = rowHGlobal(row) * 0.3;
   const yPx = (value) => mid - (value / row.max) * amp;
 
-  ctx.fillStyle = "rgba(0, 0, 0, 0.035)";
+  ctx.fillStyle = "rgba(255, 255, 255, 0.045)";
   ctx.beginPath();
   ctx.moveTo(xPx(points[0].x), mid);
   points.forEach((point) => ctx.lineTo(xPx(point.x), yPx(point[key])));
